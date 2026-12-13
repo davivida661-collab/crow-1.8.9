@@ -19,8 +19,10 @@ public class Ladders extends Module {
 
     @Override
     public void onEnable() {
-        if (!Utils.Player.isPlayerInGame())
+        if (!Utils.Player.isPlayerInGame()) {
+            this.disable();
             return;
+        }
 
         if (preferSlot.isToggled()) {
             int preferedSlot = (int) hotbarSlotPreference.getInput() - 1;

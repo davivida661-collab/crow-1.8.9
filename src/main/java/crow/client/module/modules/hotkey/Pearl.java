@@ -30,6 +30,7 @@ public class Pearl extends Module {
     @Override
     public void onEnable() {
         if (!Utils.Player.isPlayerInGame()) {
+            this.disable();
             return;
         }
 

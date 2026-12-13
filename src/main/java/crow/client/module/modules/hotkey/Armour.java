@@ -18,6 +18,7 @@ public class Armour extends Module {
     @Override
     public void onEnable() {
         if (!Utils.Player.isPlayerInGame()) {
+            this.disable();
             return;
         }
 

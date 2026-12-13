@@ -34,6 +34,7 @@ import crow.client.module.modules.combat.Clutch;
 import crow.client.module.modules.combat.Backtrack;
 import crow.client.module.modules.combat.HitBox;
 import crow.client.module.modules.combat.JumpReset;
+import crow.client.module.modules.combat.KnockbackDelay;
 import crow.client.module.modules.combat.LeftClicker;
 import crow.client.module.modules.combat.Reach;
 import crow.client.module.modules.player.SafeWalk;
@@ -149,8 +150,8 @@ public class ModuleManager {
 
         addModule(new LegitSpeed().withHidden(true));
         addModule(new Sprint());
-        addModule(new KeepSprint().withHidden(true));
-        addModule(new NoFall().withHidden(true));
+        addModule(new KeepSprint());
+        addModule(new NoFall());
         addModule(new Fly().withHidden(true));
 
         addModule(new KillAura());
@@ -170,6 +171,14 @@ public class ModuleManager {
         addModule(new BlockHit());
         addModule(new Clutch().withHidden(true));
         addModule(new AntiFireball());
+        addModule(new AutoBlock());
+        addModule(new AutoGHead());
+        addModule(new AutoSoup());
+        addModule(new AutoWeapon());
+        addModule(new ClickAssist());
+        addModule(new DelayRemover());
+        addModule(new KnockbackDelay());
+        addModule(new WTap());
 
         addModule(new PlayerESP());
         addModule(new PenisESP());
@@ -186,15 +195,17 @@ public class ModuleManager {
         addModule(new ScoreboardMod());
         addModule(new CustomHotbar());
         addModule(new CustomTitle().withHidden(true));
-        addModule(new Crosshair().withHidden(true));
+        addModule(new Crosshair());
         addModule(new Radar());
         addModule(new Viewmodel());
         addModule(new BedDefense());
         addModule(new Indicators());
         addModule(new Notifications());
         addModule(new ServerPos().withHidden(true));
+        addModule(new AntiShuffle());
+        addModule(new Projectiles());
 
-        addModule(new NoSlow().withHidden(true));
+        addModule(new NoSlow());
         addModule(new AutoTool());
         addModule(new FastPlace());
         addModule(new Blink());
@@ -206,7 +217,7 @@ public class ModuleManager {
         addModule(new InvManager());
 
         addModule(new Timer());
-        addModule(new Scaffold().withHidden(true));
+        addModule(new Scaffold());
 
         addModule(new FPSSpoofer().withHidden(true));
         addModule(new AntiBot());
@@ -221,12 +232,28 @@ public class ModuleManager {
         addModule(new Parkour());
         addModule(new FallSpeed());
         addModule(new Freecam());
+        addModule(new AutoHeader());
+        addModule(new Boost());
+        addModule(new InvMove());
+        addModule(new SlyPort());
+        addModule(new StopMotion());
+        addModule(new VClip());
+
+        addModule(new Armour());
+        addModule(new Blocks());
+        addModule(new Healing());
+        addModule(new Ladders());
+        addModule(new Pearl());
+        addModule(new Trajectories());
+        addModule(new Weapon());
 
         addModule(new Developer());
         addModule(new GuiModule());
         addModule(new SafeMode());
         addModule(new Targets());
         addModule(new ConfigSettings());
+        addModule(new SelfDestruct());
+        addModule(new UpdateCheck());
         addModule(new HUD().withHidden(true));
         addModule(new FakeHud().withHidden(true));
         addModule(new RecordingMode().withHidden(true));

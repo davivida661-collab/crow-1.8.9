@@ -176,7 +176,8 @@ public class CompactGui extends GuiScreen {
 
     private static final ModuleCategory[] VISIBLE_CATEGORIES = {
             ModuleCategory.search, ModuleCategory.combat, ModuleCategory.movement, ModuleCategory.player,
-            ModuleCategory.world, ModuleCategory.render, ModuleCategory.other, ModuleCategory.client, ModuleCategory.themes, ModuleCategory.config
+            ModuleCategory.world, ModuleCategory.render, ModuleCategory.other, ModuleCategory.hotkey,
+            ModuleCategory.client, ModuleCategory.themes, ModuleCategory.config
     };
 
     public CompactGui() {
@@ -612,6 +613,16 @@ public class CompactGui extends GuiScreen {
         }
     }
 
+    private int countEnabledModules() {
+        int count = 0;
+        for (crow.client.module.Module module : Crow.moduleManager.getModules()) {
+            if (module.isEnabled()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private void drawContent(int mouseX, int mouseY, CompactPalette palette) {
         int rightX = containerX + SIDEBAR_WIDTH;
         int contentX = rightX + CONTENT_PADDING;
@@ -706,8 +717,8 @@ public class CompactGui extends GuiScreen {
                 : customSearchView
                     ? moduleCards.size() + " indexed modules"
                 : getSearchQuery().isEmpty()
-                    ? moduleCards.size() + " modules"
-                    : moduleCards.size() + " results";
+                    ? moduleCards.size() + " modules - " + countEnabledModules() + " on"
+                    : moduleCards.size() + " results - " + countEnabledModules() + " on";
         int subtitleRight = (customConfigView || customThemeView || customSearchView) ? contentX + contentW : searchX - 10;
         FontUtil.small.drawSmoothString(subtitle,
                 subtitleRight - (int) FontUtil.small.getStringWidth(subtitle),

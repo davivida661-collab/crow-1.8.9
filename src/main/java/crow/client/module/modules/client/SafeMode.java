@@ -25,14 +25,16 @@ public class SafeMode extends Module {
             "KillAura", "Fly", "Scaffold", "Timer", "Blink", "BlinkInfinite",
             "Velocity", "Reach", "HitBoxes", "Backtrack", "LagRange", "LagKB",
             "BowAimbot", "Freecam", "NoFall", "NoSlow", "ChestStealer",
-            "LegitSpeed", "SlyPort", "VClip", "Boost", "FallSpeed", "KeepSprint"));
+            "LegitSpeed", "SlyPort", "VClip", "Boost", "FallSpeed", "KeepSprint",
+            "KnockbackDelay", "InvMove", "AutoHeadHitter"));
 
     private static final Set<String> ESP = new HashSet<>(Arrays.asList(
-            "PlayerESP", "ChestESP", "PenisESP", "Tracers", "Chams", "Radar", "Nametags"));
+            "PlayerESP", "ChestESP", "PenisESP", "Tracers", "Chams", "Radar", "Nametags", "Projectiles"));
 
     private static final Set<String> AUTOMATION = new HashSet<>(Arrays.asList(
             "Auto Clicker", "Right Clicker", "AimAssist", "AutoRod", "BlockHit",
-            "FastPlace", "Bridger", "InvManager", "AutoArmor", "Auto Tool"));
+            "FastPlace", "Bridger", "InvManager", "AutoArmor", "Auto Tool",
+            "AutoBlock", "AutoWeapon", "ClickAssist", "WTap", "AutoSoup", "AutoGHead"));
 
     private static final Set<String> HUD_MODULES = new HashSet<>(Arrays.asList(
             "HUD", "ArrayList", "Target HUD", "Statistics", "Scoreboard",
@@ -40,6 +42,7 @@ public class SafeMode extends Module {
 
     public SafeMode() {
         super("SafeMode", ModuleCategory.client);
+        withKeycode(207); // LWJGL Keyboard.KEY_END: panic bind padrao
         withDescription("Panic: desliga modulos blatant/arriscados e mantem o basico legit/HUD.");
         this.registerSetting(new DescriptionSetting("Ao ligar, desliga o arriscado."));
         this.registerSetting(new DescriptionSetting("Desligar nao religa nada."));
@@ -67,5 +70,8 @@ public class SafeMode extends Module {
                 module.disable();
             }
         }
+        // One-shot: nao fica "ligado fantasma" depois de agir. Para
+        // usar de novo, aperte a bind (End) outra vez.
+        disable();
     }
 }

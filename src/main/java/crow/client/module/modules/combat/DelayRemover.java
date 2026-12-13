@@ -17,7 +17,7 @@ public class DelayRemover extends Module {
 
     public DelayRemover() {
         super("Delay Remover", ModuleCategory.combat);
-        withEnabled(true);
+        withEnabled(false); // safe default: user/config enables it explicitly
 
         this.registerSetting(desc = new DescriptionSetting("Gives you 1.7 hitreg."));
 

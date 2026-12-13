@@ -3,6 +3,7 @@ package crow.client.mixin.mixins;
 import crow.client.main.Crow;
 import crow.client.module.Module;
 import crow.client.module.modules.other.NameHider;
+import crow.client.module.modules.render.AntiShuffle;
 import net.minecraft.client.gui.GuiUtilRenderComponents;
 import net.minecraft.util.IChatComponent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,12 +18,16 @@ public class MixinGuiUtilRenderComponents {
         if (Crow.moduleManager == null) {
             return instance.getUnformattedTextForChat();
         }
+        String text = instance.getUnformattedTextForChat();
         Module nameHider = Crow.moduleManager.getModuleByClazz(NameHider.class);
         if (nameHider != null && nameHider.isEnabled()) {
-            return NameHider.format(instance.getUnformattedTextForChat());
+            text = NameHider.format(text);
         }
-
-        return instance.getUnformattedTextForChat();
+        Module antiShuffle = Crow.moduleManager.getModuleByClazz(AntiShuffle.class);
+        if (antiShuffle != null && antiShuffle.isEnabled() && text != null) {
+            text = AntiShuffle.getUnformattedTextForChat(text);
+        }
+        return text;
     }
 
 }

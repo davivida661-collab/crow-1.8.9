@@ -12,8 +12,10 @@ public class Weapon extends Module {
 
     @Override
     public void onEnable() {
-        if (!Utils.Player.isPlayerInGame())
+        if (!Utils.Player.isPlayerInGame()) {
+            this.disable();
             return;
+        }
 
         int index = -1;
         double damage = -1;

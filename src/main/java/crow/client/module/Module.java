@@ -46,6 +46,10 @@ public class Module {
     private String description = "";
 
     protected boolean registered;
+    /** Set when disable() is called from inside onEnable() (one-shot
+     *  modules). enable() honours it instead of leaving the module
+     *  flagged enabled without ever running ("ghost enabled"). */
+    private boolean pendingDisable;
 
     public void guiUpdate() {
 
@@ -174,9 +178,15 @@ public class Module {
     public void enable() {
         if(!canBeEnabled() || enabled)
             return;
+        pendingDisable = false;
 
         try {
             this.onEnable();
+            if (pendingDisable) {
+                pendingDisable = false;
+                this.enabled = false;
+                return;
+            }
             this.enabled = true;
             if (!registered) {
                 Crow.eventBus.register(this);
@@ -195,7 +205,13 @@ public class Module {
     }
 
     public void disable() {
-        if(!canBeEnabled() || !enabled)
+        if (!enabled) {
+            // One-shot modules call disable() from onEnable(), before
+            // enable() has set enabled=true. Remember the request.
+            pendingDisable = true;
+            return;
+        }
+        if(!canBeEnabled())
             return;
         boolean wasRegistered = registered;
         try {
@@ -225,8 +241,10 @@ public class Module {
             return;
         if (enabled)
             enable();
-        else
+        else {
+            pendingDisable = false;
             disable();
+        }
     }
 
     public boolean isBindable() {
