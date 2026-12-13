@@ -223,7 +223,7 @@ public class MixinEntityRenderer {
                         f10 = 0.25F + (f7 * 0.75F);
                     }
 
-                    if (this.mc.thePlayer.isPotionActive(Potion.nightVision) || Fullbright.nightVision) {
+                    if ((this.mc.thePlayer != null && this.mc.thePlayer.isPotionActive(Potion.nightVision)) || Fullbright.nightVision) {
                         float f15 = this.getNightVisionBrightness(this.mc.thePlayer, partialTicks);
                         float f12 = 1.0F / f8;
 
@@ -295,7 +295,8 @@ public class MixinEntityRenderer {
 
     @Overwrite
     public float getNightVisionBrightness(EntityLivingBase entitylivingbaseIn, float partialTicks) {
-        if (!mc.thePlayer.isPotionActive(16))
+        if (entitylivingbaseIn == null || mc.thePlayer == null || !mc.thePlayer.isPotionActive(16)
+                || entitylivingbaseIn.getActivePotionEffect(Potion.nightVision) == null)
             return 1;
         int i = entitylivingbaseIn.getActivePotionEffect(Potion.nightVision).getDuration();
         return i > 200 ? 1.0F : 0.7F + (MathHelper.sin(((float) i - partialTicks) * (float) Math.PI * 0.2F) * 0.3F);

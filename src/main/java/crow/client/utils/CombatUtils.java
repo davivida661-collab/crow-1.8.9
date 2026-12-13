@@ -10,7 +10,8 @@ import net.minecraft.entity.player.EntityPlayer;
 
 public class CombatUtils {
     public static boolean canTarget(Entity entity, boolean idk) {
-        if (entity != null && entity != Minecraft.getMinecraft().thePlayer) {
+        if (entity != null && Minecraft.getMinecraft().thePlayer != null
+                && entity != Minecraft.getMinecraft().thePlayer) {
             EntityLivingBase entityLivingBase = null;
 
             if (entity instanceof EntityLivingBase) {
@@ -29,26 +30,31 @@ public class CombatUtils {
         }
     }
 
-    public static boolean isTeam(EntityPlayer player, Entity entity) {
-        if (entity instanceof EntityPlayer && ((EntityPlayer) entity).getTeam() != null && player.getTeam() != null) {
-            Character entity_3 = entity.getDisplayName().getFormattedText().charAt(3);
-            Character player_3 = player.getDisplayName().getFormattedText().charAt(3);
-            Character entity_2 = entity.getDisplayName().getFormattedText().charAt(2);
-            Character player_2 = player.getDisplayName().getFormattedText().charAt(2);
-            boolean isTeam = false;
-            if (entity_3.equals(player_3) && entity_2.equals(player_2)) {
-                isTeam = true;
-            } else {
-                Character entity_1 = entity.getDisplayName().getFormattedText().charAt(1);
-                Character player_1 = player.getDisplayName().getFormattedText().charAt(1);
-                Character entity_0 = entity.getDisplayName().getFormattedText().charAt(0);
-                Character player_0 = player.getDisplayName().getFormattedText().charAt(0);
-                if (entity_1.equals(player_1) && Character.isDigit(0) && entity_0.equals(player_0)) {
-                    isTeam = true;
-                }
-            }
+    private static String formattedName(Entity entity) {
+        try {
+            if (entity == null || entity.getDisplayName() == null) return "";
+            String text = entity.getDisplayName().getFormattedText();
+            return text == null ? "" : text;
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
 
-            return isTeam;
+    private static boolean sameCharAt(String a, String b, int index) {
+        return a.length() > index && b.length() > index && a.charAt(index) == b.charAt(index);
+    }
+
+    public static boolean isTeam(EntityPlayer player, Entity entity) {
+        if (player != null && entity instanceof EntityPlayer
+                && ((EntityPlayer) entity).getTeam() != null && player.getTeam() != null) {
+            // Server display names can be short or uncolored during
+            // login/tablist sync; never charAt() without a length check.
+            String entityName = formattedName(entity);
+            String playerName = formattedName(player);
+            if (sameCharAt(entityName, playerName, 3) && sameCharAt(entityName, playerName, 2)) {
+                return true;
+            }
+            return sameCharAt(entityName, playerName, 1) && sameCharAt(entityName, playerName, 0);
         } else {
             return true;
         }

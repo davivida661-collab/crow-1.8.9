@@ -54,9 +54,10 @@ public class TextSetting extends Setting {
 
     @Override
     public void applyConfigFromJson(JsonObject data) {
-        if (!data.get("type").getAsString().equals(getSettingType()))
+        if (data == null || !data.has("type") || !data.get("type").isJsonPrimitive()
+                || !data.get("type").getAsString().equals(getSettingType()))
             return;
-        if (data.has("value")) {
+        if (data.has("value") && data.get("value").isJsonPrimitive()) {
             value = data.get("value").getAsString();
         }
     }

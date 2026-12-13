@@ -37,7 +37,7 @@ public class ChestESP extends Module {
             if (Utils.Player.isPlayerInGame()) {
                 int rgb = rainbow.isToggled() ? Utils.Client.rainbowDraw(2L, 0L)
                         : (new Color((int) red.getInput(), (int) green.getInput(), (int) blue.getInput())).getRGB();
-                Iterator var3 = mc.theWorld.loadedTileEntityList.iterator();
+                Iterator var3 = new java.util.ArrayList<>(mc.theWorld.loadedTileEntityList).iterator();
 
                 while (true) {
                     TileEntity te;

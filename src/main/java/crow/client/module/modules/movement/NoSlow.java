@@ -24,7 +24,7 @@ public class NoSlow extends Module {
     public void onPacket(PacketEvent e) {
         if (noReset.isToggled()) {
             if (e.getPacket() instanceof S30PacketWindowItems) {
-                if (mc.thePlayer.isUsingItem()) {
+                if (mc.thePlayer != null && mc.thePlayer.isUsingItem()) {
                     e.cancel();
                 }
             }

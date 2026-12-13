@@ -49,7 +49,13 @@ public class VersionManager {
             }
         }
 
-        this.latestVersion = new Version(version, branch, branchCommit);
+        try {
+            this.latestVersion = new Version(version, branch, branchCommit);
+        } catch (Exception ignored) {
+            // Keep the client version as latest; a malformed remote
+            // version string must never kill this thread.
+            this.latestVersion = this.clientVersion;
+        }
     }
 
     private String readUrlLine(String urlStr) {

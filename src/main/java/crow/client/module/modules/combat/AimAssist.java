@@ -482,7 +482,7 @@ public class AimAssist extends Module {
     private static boolean entityNameMatches(Entity entity, String name) {
         if (entity == null || name == null)
             return false;
-        if (entity.getName().equalsIgnoreCase(name))
+        if (entity.getName() != null && entity.getName().equalsIgnoreCase(name))
             return true;
         String tag = entity.getCustomNameTag();
         return tag != null && tag.equalsIgnoreCase(name);

@@ -104,10 +104,10 @@ public class Indicators extends Module {
         double playerZ = mc.thePlayer.posZ;
 
         tracked.clear();
-        List<Entity> entities = mc.theWorld.loadedEntityList;
+        List<Entity> entities = new java.util.ArrayList<>(mc.theWorld.loadedEntityList);
         for (int i = 0, size = entities.size(); i < size; i++) {
             Entity entity = entities.get(i);
-            if (entity == mc.thePlayer) continue;
+            if (entity == null || entity == mc.thePlayer) continue;
             if (!(entity instanceof EntityFireball || entity instanceof EntityWitherSkull
                 || entity instanceof EntityArrow || entity instanceof EntityEnderPearl
                 || entity instanceof EntityTNTPrimed || entity instanceof EntitySnowball

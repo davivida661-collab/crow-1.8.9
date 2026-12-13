@@ -41,7 +41,10 @@ public class ConfigManager {
     }
 
     private static final String[] FEATURED_CONFIGS = {
-            "pvp.crow"
+            "pvp.crow",
+            "legit.crow",
+            "blatant.crow",
+            "legit-blatant.crow"
     };
 
     /**
@@ -49,7 +52,7 @@ public class ConfigManager {
      * copies of the featured configs will be force-replaced on the next launch
      * after the version increases.
      */
-    private static final int FEATURED_CONFIG_VERSION = 2;
+    private static final int FEATURED_CONFIG_VERSION = 3;
     private static final String FEATURED_MARKER_NAME = ".featured-version";
 
     private void installFeaturedConfigs() {
@@ -102,15 +105,19 @@ public class ConfigManager {
 
     @SuppressWarnings("unused")
     public static boolean isOutdated(File file) {
+        // An empty/new config file parses to JsonNull; that is a normal
+        // first-run state, not an error, so stay silent and treat only
+        // a real JSON object as a usable (not outdated) config.
+        if (file == null || !file.isFile() || file.length() == 0) {
+            return true;
+        }
         JsonParser jsonParser = new JsonParser();
         try (FileReader reader = new FileReader(file)) {
-            Object obj = jsonParser.parse(reader);
-            JsonObject data = (JsonObject) obj;
-            return false;
-        } catch (JsonSyntaxException | ClassCastException | IOException e) {
-            e.printStackTrace();
+            com.google.gson.JsonElement obj = jsonParser.parse(reader);
+            return obj == null || !obj.isJsonObject();
+        } catch (JsonSyntaxException | IOException e) {
+            return true;
         }
-        return true;
     }
 
     public void discoverConfigs() {
@@ -158,21 +165,36 @@ public class ConfigManager {
     }
 
     public void setConfig(Config config) {
+        if (config == null || Crow.moduleManager == null) {
+            return;
+        }
         applyingConfig = true;
-        this.config = config;
-        JsonObject data = config.getData().get("modules").getAsJsonObject();
-        List<Module> knownModules = new ArrayList<>(Crow.moduleManager.getConfigModules());
-        for (Module module : knownModules) {
-            if (!module.isClientConfig()) {
-                if (data.has(module.getName())) {
-                    module.applyConfigFromJson(data.get(module.getName()).getAsJsonObject());
-                } else {
-                    module.resetToDefaults();
+        try {
+            this.config = config;
+            JsonObject root = config.getData();
+            JsonObject data = (root != null && root.has("modules")
+                    && root.get("modules").isJsonObject())
+                    ? root.get("modules").getAsJsonObject() : new JsonObject();
+            List<Module> knownModules = new ArrayList<>(Crow.moduleManager.getConfigModules());
+            for (Module module : knownModules) {
+                try {
+                    if (module == null || module.isClientConfig()) {
+                        continue;
+                    }
+                    if (data.has(module.getName())
+                            && data.get(module.getName()).isJsonObject()) {
+                        module.applyConfigFromJson(data.get(module.getName()).getAsJsonObject());
+                    } else {
+                        module.resetToDefaults();
+                    }
+                } catch (Throwable ignored) {
+                    // One bad module entry must not abort the whole config.
                 }
             }
+        } catch (Throwable ignored) {
+        } finally {
+            applyingConfig = false;
         }
-        applyingConfig = false;
-
     }
 
     public void loadConfigByName(String replace) {
@@ -190,9 +212,11 @@ public class ConfigManager {
     }
 
     public void copyConfig(Config config, String s) {
+        if (config == null) return;
         File file = new File(configDirectory, ensureConfigExtension(s));
         Config newConfig = new Config(file);
-        newConfig.save(config.getData());
+        JsonObject data = config.getData();
+        newConfig.save(data != null ? data : new JsonObject());
     }
 
     public void resetConfig() {

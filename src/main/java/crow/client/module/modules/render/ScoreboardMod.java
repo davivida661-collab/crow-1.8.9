@@ -192,10 +192,16 @@ public class ScoreboardMod extends Module {
 
     private RenderedBoard buildBoard(ScoreObjective objective) {
         List<BoardLine> lines = new ArrayList<>();
+        if (objective == null || objective.getScoreboard() == null) {
+            return new RenderedBoard("", lines, 60, 34, getLineHeight());
+        }
         Collection<Score> sorted = objective.getScoreboard().getSortedScores(objective);
+        if (sorted == null) {
+            sorted = new ArrayList<>();
+        }
         List<Score> filtered = new ArrayList<>();
         for (Score score : sorted) {
-            if (score.getPlayerName() != null && !score.getPlayerName().startsWith("#")) {
+            if (score != null && score.getPlayerName() != null && !score.getPlayerName().startsWith("#")) {
                 filtered.add(score);
             }
         }
@@ -206,7 +212,7 @@ public class ScoreboardMod extends Module {
         Collections.reverse(filtered);
 
         int lineHeight = getLineHeight();
-        String title = objective.getDisplayName();
+        String title = objective.getDisplayName() == null ? "" : objective.getDisplayName();
         int width = getTextWidth(title) + 12;
         for (Score score : filtered) {
             ScorePlayerTeam team = objective.getScoreboard().getPlayersTeam(score.getPlayerName());
@@ -225,10 +231,13 @@ public class ScoreboardMod extends Module {
             return null;
         }
         Scoreboard scoreboard = mc.theWorld.getScoreboard();
+        if (scoreboard == null) {
+            return null;
+        }
         ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(1);
         if (objective == null) {
             ScorePlayerTeam team = scoreboard.getPlayersTeam(mc.thePlayer.getName());
-            if (team != null) {
+            if (team != null && team.getChatFormat() != null) {
                 int colorIndex = team.getChatFormat().getColorIndex();
                 if (colorIndex >= 0) {
                     objective = scoreboard.getObjectiveInDisplaySlot(3 + colorIndex);
@@ -247,6 +256,7 @@ public class ScoreboardMod extends Module {
     }
 
     private boolean requiresVanillaFont(String text) {
+        if (text == null) return true;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
 

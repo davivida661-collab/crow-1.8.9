@@ -47,10 +47,13 @@ public class TickSetting extends Setting {
 
     @Override
     public void applyConfigFromJson(JsonObject data) {
-        if (!data.get("type").getAsString().equals(getSettingType()))
+        if (data == null || !data.has("type") || !data.get("type").isJsonPrimitive()
+                || !data.get("type").getAsString().equals(getSettingType()))
             return;
 
-        setEnabled(data.get("value").getAsBoolean());
+        if (data.has("value") && data.get("value").isJsonPrimitive()) {
+            setEnabled(data.get("value").getAsBoolean());
+        }
     }
 
     @Override

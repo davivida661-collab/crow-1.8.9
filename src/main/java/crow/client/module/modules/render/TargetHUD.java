@@ -158,6 +158,14 @@ public class TargetHUD extends Module {
     @Subscribe
     public void onRender2d(Render2DEvent e) {
         if (!Utils.Player.isPlayerInGame()) return;
+        // Drop targets retained from a previous world/respawn: their
+        // skin/player-info lookups can NPE during login transitions.
+        if (target != null && target.worldObj != mc.theWorld) {
+            target = null;
+            fadeRaw = 0.0F;
+            fadeAlpha = 0.0F;
+            fadeTarget = 0.0F;
+        }
         if (mc.currentScreen != null && !(mc.currentScreen instanceof GuiChat)) return;
 
         updatePreviewTarget();
@@ -184,6 +192,7 @@ public class TargetHUD extends Module {
         updateHurtState();
 
         GlStateManager.pushMatrix();
+        try {
         GlStateManager.translate(anchorX, anchorY, 0);
         GlStateManager.scale(bounceScale, bounceScale, 1.0F);
         GlStateManager.translate(-anchorX, -anchorY, 0);
@@ -201,8 +210,9 @@ public class TargetHUD extends Module {
             case Normal:
             default:      drawPanel(anchorX, anchorY, style);  break;
         }
-
-        GlStateManager.popMatrix();
+        } finally {
+            GlStateManager.popMatrix();
+        }
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -790,14 +800,14 @@ public class TargetHUD extends Module {
     }
 
     private String getTargetDisplayName() {
-        String name = target != null ? target.getName() : "Steve";
+        String name = target != null && target.getName() != null ? target.getName() : "Steve";
         if (Crow.moduleManager != null) {
             Module nh = Crow.moduleManager.getModuleByClazz(NameHider.class);
             if (nh != null && nh.isEnabled()) {
                 name = NameHider.format(name);
             }
         }
-        return name;
+        return name == null ? "" : name;
     }
 
     private String trimToFit(String text, boolean customFontInUse, int maxWidth) {

@@ -62,7 +62,8 @@ public class DoubleSliderSetting extends Setting {
 
     @Override
     public void applyConfigFromJson(JsonObject data) {
-        if (!data.get("type").getAsString().equals(getSettingType()))
+        if (data == null || !data.has("type") || !data.get("type").isJsonPrimitive()
+                || !data.get("type").getAsString().equals(getSettingType()))
             return;
 
         // Set both values directly, clamped only to the absolute [min, max]
@@ -72,6 +73,10 @@ public class DoubleSliderSetting extends Setting {
         // e.g. saved 3.0–3.1 against defaults 5.0–6.0 used to load as
         // 3.0–5.0 because setValueMax(3.1) clamped up to the in-memory
         // valMin of 5.0 before setValueMin(3.0) ran.
+        if (!data.has("valueMin") || !data.get("valueMin").isJsonPrimitive()
+                || !data.has("valueMax") || !data.get("valueMax").isJsonPrimitive()) {
+            return;
+        }
         double newMin = data.get("valueMin").getAsDouble();
         double newMax = data.get("valueMax").getAsDouble();
 

@@ -113,10 +113,10 @@ public class PlayerESP extends Module {
 
         if (mode == ESPMode.Box || mode == ESPMode.Health) {
             int type = (mode == ESPMode.Box) ? 1 : 4;
-            for (EntityPlayer player : mc.theWorld.playerEntities) {
-                if (player == mc.thePlayer || player.deathTime != 0) continue;
+            for (EntityPlayer player : new java.util.ArrayList<>(mc.theWorld.playerEntities)) {
+                if (player == null || player == mc.thePlayer || player.deathTime != 0) continue;
                 if (!showInvis.isToggled() && player.isInvisible()) continue;
-                if (filterNPCs.isToggled() && player.getDisplayNameString().toLowerCase().startsWith("npc")) continue;
+                if (filterNPCs.isToggled() && (player.getDisplayNameString() != null && player.getDisplayNameString().toLowerCase().startsWith("npc"))) continue;
                 if (AntiBot.renderBot(player)) continue;
                 int color = rainbow.isToggled()
                         ? ClickGui.getRainbowAtX((int) player.posX * 50) : (espColor | 0xFF000000);
@@ -137,7 +137,7 @@ public class PlayerESP extends Module {
         for (EntityPlayer player : mc.theWorld.playerEntities) {
             if (player == mc.thePlayer || player.deathTime != 0) continue;
             if (!showInvis.isToggled() && player.isInvisible()) continue;
-            if (filterNPCs.isToggled() && player.getDisplayNameString().toLowerCase().startsWith("npc")) continue;
+            if (filterNPCs.isToggled() && (player.getDisplayNameString() != null && player.getDisplayNameString().toLowerCase().startsWith("npc"))) continue;
             if (AntiBot.renderBot(player)) continue;
 
             int color = rainbow.isToggled()

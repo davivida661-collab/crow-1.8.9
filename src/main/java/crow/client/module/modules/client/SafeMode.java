@@ -29,7 +29,7 @@ public class SafeMode extends Module {
             "KnockbackDelay", "InvMove", "AutoHeadHitter"));
 
     private static final Set<String> ESP = new HashSet<>(Arrays.asList(
-            "PlayerESP", "ChestESP", "PenisESP", "Tracers", "Chams", "Radar", "Nametags", "Projectiles"));
+            "PlayerESP", "ChestESP", "PenisESP", "Tracers", "Chams", "Radar", "Nametags", "Projectiles", "Bed Defense"));
 
     private static final Set<String> AUTOMATION = new HashSet<>(Arrays.asList(
             "Auto Clicker", "Right Clicker", "AimAssist", "AutoRod", "BlockHit",
@@ -57,8 +57,13 @@ public class SafeMode extends Module {
         if (Crow.moduleManager == null) {
             return;
         }
-        for (Module module : Crow.moduleManager.getModules()) {
-            if (module == this || !module.isEnabled()) {
+        java.util.List<Module> modules = Crow.moduleManager.getModules();
+        if (modules == null) {
+            disable();
+            return;
+        }
+        for (Module module : modules) {
+            if (module == null || module == this || !module.isEnabled()) {
                 continue;
             }
             String name = module.getName();

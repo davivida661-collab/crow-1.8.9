@@ -66,7 +66,7 @@ public class Tracers extends Module {
         if (fe.getEvent() instanceof RenderWorldLastEvent)
             if (Utils.Player.isPlayerInGame()) {
                 int rgb = rainbow.isToggled() ? Utils.Client.rainbowDraw(2L, 0L) : this.rgb_c;
-                Iterator<EntityPlayer> var3 = mc.theWorld.playerEntities.iterator();
+                Iterator<EntityPlayer> var3 = new java.util.ArrayList<>(mc.theWorld.playerEntities).iterator();
 
                 while (true) {
                     EntityPlayer en;
@@ -77,7 +77,7 @@ public class Tracers extends Module {
                                     return;
 
                                 en = (EntityPlayer) var3.next();
-                            } while (en == mc.thePlayer);
+                            } while (en == null || en == mc.thePlayer);
                         while (en.deathTime != 0);
                     while (!showInvis.isToggled() && en.isInvisible());
 

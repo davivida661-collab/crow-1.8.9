@@ -30,6 +30,9 @@ public class HitBox extends Module {
     }
 
     public static double exp(Entity en) {
+        if (en == null || expand == null || Crow.moduleManager == null) {
+            return 0D;
+        }
         Module hitBox = Crow.moduleManager.getModuleByClazz(HitBox.class);
         return ((hitBox != null) && hitBox.isEnabled() && !AntiBot.bot(en)) ? expand.getInput() : 0D;
     }

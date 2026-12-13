@@ -36,19 +36,24 @@ public class ClientConfig {
         if (!cfgDir.exists())
             cfgDir.mkdir();
         cfgFile = new File(cfgDir, fileName);
-        if (!cfgFile.exists())
+        // First run: the file is missing or empty (parses to JsonNull).
+        // Start from an empty object so every loader below falls back to
+        // defaults silently instead of printing stacktraces.
+        config = new JsonObject();
+        if (!cfgFile.exists()) {
             try {
                 cfgFile.createNewFile();
-            } catch (final IOException e) {
-                e.printStackTrace();
+            } catch (final IOException ignored) {
             }
-        else {
+        } else if (cfgFile.length() > 0) {
             final JsonParser jsonParser = new JsonParser();
             try (FileReader reader = new FileReader(cfgFile)) {
-                final Object obj = jsonParser.parse(reader);
-                config = (JsonObject) obj;
-            } catch (JsonSyntaxException | ClassCastException | IOException e) {
-                e.printStackTrace();
+                final com.google.gson.JsonElement obj = jsonParser.parse(reader);
+                if (obj != null && obj.isJsonObject()) {
+                    config = obj.getAsJsonObject();
+                }
+            } catch (JsonSyntaxException | IOException ignored) {
+                config = new JsonObject();
             }
         }
     }
@@ -56,25 +61,50 @@ public class ClientConfig {
     public void applyConfig() {
         applyingConfig = true;
         try {
-            Utils.URLS.hypixelApiKey = config.get("apikey").getAsString();
+            if (config == null || config.entrySet().isEmpty()) {
+                // First run, no saved client config: keep defaults.
+                return;
+            }
+            if (config.has("apikey") && config.get("apikey").isJsonPrimitive()) {
+                Utils.URLS.hypixelApiKey = config.get("apikey").getAsString();
+            }
             // Pass the parent clickgui object — loadClickGuiCoords pulls
             // catPos out itself, and ALSO reads sibling fields like
             // "compactX/Y" and "spacious" that live on clickgui directly,
             // not inside catPos. Previously this passed catPos and those
             // sibling lookups silently no-op'd, so SpaciousGui layout and
             // CompactGui position never restored across restarts.
-            loadClickGuiCoords(config.get("clickgui").getAsJsonObject());
-            Crow.configManager.loadConfigByName(config.get("currentconfig").getAsString());
-            loadHudCoords(config.get("hud").getAsJsonObject());
-            loadTerminalCoords(config.get("clickgui").getAsJsonObject());
-            loadModules(config.get("modules").getAsJsonObject());
-        } catch (final Exception e) {
-            e.printStackTrace();
+            if (hasObject("clickgui")) {
+                loadClickGuiCoords(config.get("clickgui").getAsJsonObject());
+                loadTerminalCoords(config.get("clickgui").getAsJsonObject());
+            }
+            if (config.has("currentconfig") && config.get("currentconfig").isJsonPrimitive()
+                    && Crow.configManager != null) {
+                Crow.configManager.loadConfigByName(config.get("currentconfig").getAsString());
+            }
+            if (hasObject("hud")) {
+                loadHudCoords(config.get("hud").getAsJsonObject());
+            }
+            if (hasObject("modules")) {
+                loadModules(config.get("modules").getAsJsonObject());
+            }
+        } catch (final Exception ignored) {
+            // Partial/legacy client config: whatever loaded stays,
+            // the rest keeps defaults. No stacktrace on startup.
+        } finally {
+            applyingConfig = false;
         }
-        applyingConfig = false;
+    }
+
+    private boolean hasObject(String key) {
+        return config != null && config.has(key) && config.get(key).isJsonObject();
     }
 
     public void applyKeyStrokeSettingsFromConfigFile() {
+        if (!hasObject("keystrokes")) {
+            // First run: keep KeyStroke defaults silently.
+            return;
+        }
         try {
             final JsonObject data = config.get("keystrokes").getAsJsonObject();
             KeyStroke.x = data.get("x").getAsInt();
@@ -86,8 +116,8 @@ public class ClientConfig {
             KeyStroke.blurBackground = !data.has("blurBackground") || data.get("blurBackground").getAsBoolean();
             KeyStroke.size = data.has("size") ? data.get("size").getAsFloat() : 1.0F;
             KeyStroke.backgroundOpacity = data.has("backgroundOpacity") ? data.get("backgroundOpacity").getAsInt() : 155;
-        } catch (final Throwable var4) {
-            var4.printStackTrace();
+        } catch (final Throwable ignored) {
+            // Partial keystroke settings: keep defaults for the rest.
         }
     }
 
@@ -181,12 +211,15 @@ public class ClientConfig {
                 : clickGuiData; // legacy fallback for old files
         for (final CategoryComponent cat : Crow.clickGui.getCategoryList()) {
             if (!catPos.has(cat.categoryName.name())) continue;
+            if (!catPos.get(cat.categoryName.name()).isJsonObject()) continue;
             final JsonObject catData = catPos.get(cat.categoryName.name()).getAsJsonObject();
-            cat.setCoords(catData.get("X").getAsInt(), catData.get("Y").getAsInt());
-            cat.setOpened(catData.get("opened").getAsBoolean());
+            if (catData.has("X") && catData.has("Y")) {
+                cat.setCoords(catData.get("X").getAsInt(), catData.get("Y").getAsInt());
+            }
+            if (catData.has("opened")) cat.setOpened(catData.get("opened").getAsBoolean());
             if (cat.categoryName != ModuleCategory.category) {
                 final boolean visable = (cat.categoryName == ModuleCategory.category)
-                        || catData.get("visable").getAsBoolean();
+                        || !catData.has("visable") || catData.get("visable").getAsBoolean();
                 cat.visable = visable;
                 Crow.moduleManager.guiModuleManager.getModuleByModuleCategory(cat.categoryName).setToggled(visable);
             }
@@ -200,8 +233,8 @@ public class ClientConfig {
     }
 
     private void loadHudCoords(JsonObject data) {
-        HUD.setHudX(data.get("hudX").getAsInt());
-        HUD.setHudY(data.get("hudY").getAsInt());
+        if (data.has("hudX")) HUD.setHudX(data.get("hudX").getAsInt());
+        if (data.has("hudY")) HUD.setHudY(data.get("hudY").getAsInt());
         ArrayListMod.setPosX(data.has("arrayListX") ? data.get("arrayListX").getAsInt() : ArrayListMod.DEFAULT_POS_X);
         ArrayListMod.setPosY(data.has("arrayListY") ? data.get("arrayListY").getAsInt() : ArrayListMod.DEFAULT_POS_Y);
         if (ScoreboardMod.posX != null && ScoreboardMod.posY != null) {
@@ -224,10 +257,15 @@ public class ClientConfig {
     }
 
     private void loadTerminalCoords(JsonObject data) {
-        Crow.clickGui.terminal.setLocation(data.get("terminalX").getAsInt(), data.get("terminalY").getAsInt());
-        Crow.clickGui.terminal.setSize(data.get("width").getAsInt(), data.get("height").getAsInt());
-        Crow.clickGui.terminal.opened = data.get("opened").getAsBoolean();
-        Crow.clickGui.terminal.hidden = data.get("hidden").getAsBoolean();
+        if (Crow.clickGui == null || Crow.clickGui.terminal == null) return;
+        if (data.has("terminalX") && data.has("terminalY")) {
+            Crow.clickGui.terminal.setLocation(data.get("terminalX").getAsInt(), data.get("terminalY").getAsInt());
+        }
+        if (data.has("width") && data.has("height")) {
+            Crow.clickGui.terminal.setSize(data.get("width").getAsInt(), data.get("height").getAsInt());
+        }
+        if (data.has("opened")) Crow.clickGui.terminal.opened = data.get("opened").getAsBoolean();
+        if (data.has("hidden")) Crow.clickGui.terminal.hidden = data.get("hidden").getAsBoolean();
     }
 
     public void saveConfig() {
@@ -243,6 +281,9 @@ public class ClientConfig {
     }
 
     public void updateKeyStrokesSettings() {
+        if (config == null) {
+            config = new JsonObject();
+        }
         config.add("keystrokes", getKeystrokeAsJson());
         saveConfig();
     }

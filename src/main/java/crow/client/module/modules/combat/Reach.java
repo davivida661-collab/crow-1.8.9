@@ -173,7 +173,8 @@ public class Reach extends Module {
 
             double min = reach.getInputMin();
             double max = reach.getInputMax();
-            ReachMode mode = reachMode != null ? (ReachMode) reachMode.getMode() : ReachMode.NORMAL;
+            ReachMode mode = reachMode != null && reachMode.getMode() instanceof ReachMode
+                    ? (ReachMode) reachMode.getMode() : ReachMode.NORMAL;
 
             switch (mode) {
                 case STRAFE_BOOST: {
@@ -228,7 +229,7 @@ public class Reach extends Module {
     }
 
     private static double creativeOffset() {
-        return (mc.playerController != null && mc.playerController.extendedReach()) ? 2.0 : 0.0;
+        return (mc != null && mc.playerController != null && mc.playerController.extendedReach()) ? 2.0 : 0.0;
     }
 
     private static Vec3 closestPointOnBB(Vec3 point, Entity entity) {

@@ -115,10 +115,14 @@ public class Targets extends Module {
     }
 
     public static boolean isValidTarget(EntityPlayer ep) {
-        return isValidTarget(ep, distance.getInput());
+        return isValidTarget(ep, getDistanceSetting());
     }
 
     public static boolean isValidTarget(EntityPlayer ep, double maxDistance) {
+        if (mc.thePlayer == null || players == null || bots == null || friends == null
+                || teams == null || invis == null || naked == null || fov == null) {
+            return false;
+        }
         return (
                 (ep != null)
                 &&
@@ -135,10 +139,13 @@ public class Targets extends Module {
     }
 
     public static boolean isValidMobTarget(EntityLivingBase entity) {
-        return isValidMobTarget(entity, distance.getInput());
+        return isValidMobTarget(entity, getDistanceSetting());
     }
 
     public static boolean isValidMobTarget(EntityLivingBase entity, double maxDistance) {
+        if (mc.thePlayer == null || invis == null || fov == null) {
+            return false;
+        }
         return entity != null
                 && entity != mc.thePlayer
                 && entity.isEntityAlive()
@@ -162,7 +169,7 @@ public class Targets extends Module {
     }
 
     public static boolean isValidTargetNoFov(EntityLivingBase entity, double maxDistance) {
-        if (entity == null || entity == mc.thePlayer || !entity.isEntityAlive()) return false;
+        if (entity == null || mc.thePlayer == null || entity == mc.thePlayer || !entity.isEntityAlive()) return false;
         if (mc.thePlayer.getDistanceToEntity(entity) > maxDistance) return false;
 
         if (entity instanceof EntityPlayer) {
@@ -184,9 +191,11 @@ public class Targets extends Module {
         if (entity == mc.thePlayer)
             return true;
 
-        for (Entity wut : AimAssist.friends)
-            if (wut.equals(entity))
-                return true;
+        if (AimAssist.friends != null) {
+            for (Entity wut : new java.util.ArrayList<>(AimAssist.friends))
+                if (wut != null && wut.equals(entity))
+                    return true;
+        }
         return false;
     }
 

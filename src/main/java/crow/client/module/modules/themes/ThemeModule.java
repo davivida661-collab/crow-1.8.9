@@ -13,8 +13,17 @@ public abstract class ThemeModule extends Module {
 
     @Override
     public void onEnable() {
-
+        // During startup the default theme enables itself from its
+        // constructor while Crow.moduleManager is still being built
+        // (its static initializer has not completed), so it is null here.
+        // There are no other themes to disable yet; just stay enabled.
+        if (Crow.moduleManager == null) {
+            return;
+        }
         List<Module> all = Crow.moduleManager.getModulesInCategory(ModuleCategory.themes);
+        if (all == null) {
+            return;
+        }
         for (Module m : all) {
             if (m != this && m.isEnabled()) {
                 m.disable();

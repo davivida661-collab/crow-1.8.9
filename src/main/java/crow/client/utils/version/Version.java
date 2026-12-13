@@ -9,11 +9,24 @@ public class Version {
     private final ArrayList<Integer> versionNumbers = new ArrayList<>();
 
     public Version(String version, String branchName, int branchCommit) {
-        this.version = version.replace("-", ".");
-        this.branchName = branchName;
+        this.version = version == null ? "0.0.0" : version.replace("-", ".");
+        this.branchName = branchName == null ? "" : branchName;
         this.branchCommit = branchCommit;
-        for (String number : this.version.split("\\.")) {
-            this.versionNumbers.add(Integer.parseInt(number));
+        // Tolerate labels mixed into the version string (e.g. "1.2.9 stable 0"
+        // or "1.2.9stable.0"): keep only the digits of each dot-separated
+        // token, ignore tokens without digits, and pad to at least 3 parts
+        // so comparisons below never index out of bounds.
+        for (String token : this.version.split("\\.")) {
+            String digits = token.replaceAll("[^0-9]", "");
+            if (!digits.isEmpty()) {
+                try {
+                    this.versionNumbers.add(Integer.parseInt(digits));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        while (this.versionNumbers.size() < 3) {
+            this.versionNumbers.add(0);
         }
     }
 

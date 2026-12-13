@@ -135,19 +135,50 @@ public class Module {
     }
 
     public void applyConfigFromJson(JsonObject data) {
-        try {
-            if (hasBind)
-                this.keycode = data.get("keycode").getAsInt();
-            setToggled(data.get("enabled").getAsBoolean());
-            JsonObject settingsData = data.get("settings").getAsJsonObject();
-            for (Setting setting : getSettings())
-                if (settingsData.has(setting.getName()))
-                    setting.applyConfigFromJson(settingsData.get(setting.getName()).getAsJsonObject());
-            this.showInHud = data.get("showInHud").getAsBoolean();
-        } catch (NullPointerException ignored) {
-
+        if (data == null) {
+            return;
         }
-        postApplyConfig();
+        // Per-field and per-setting guards: one malformed entry in a
+        // config file must not abort loading the rest (or crash).
+        try {
+            if (hasBind && data.has("keycode") && data.get("keycode").isJsonPrimitive()) {
+                this.keycode = data.get("keycode").getAsInt();
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (data.has("settings") && data.get("settings").isJsonObject()) {
+                JsonObject settingsData = data.get("settings").getAsJsonObject();
+                for (Setting setting : getSettings()) {
+                    try {
+                        if (setting != null && settingsData.has(setting.getName())
+                                && settingsData.get(setting.getName()).isJsonObject()) {
+                            setting.applyConfigFromJson(
+                                    settingsData.get(setting.getName()).getAsJsonObject());
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (data.has("showInHud") && data.get("showInHud").isJsonPrimitive()) {
+                this.showInHud = data.get("showInHud").getAsBoolean();
+            }
+        } catch (Throwable ignored) {
+        }
+        // Toggle last, after settings are in place.
+        try {
+            if (data.has("enabled") && data.get("enabled").isJsonPrimitive()) {
+                setToggled(data.get("enabled").getAsBoolean());
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            postApplyConfig();
+        } catch (Throwable ignored) {
+        }
     }
 
     public void postApplyConfig() {

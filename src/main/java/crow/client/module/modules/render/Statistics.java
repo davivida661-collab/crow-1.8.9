@@ -232,7 +232,8 @@ public class Statistics extends Module {
         }
 
         if (shouldInclude(StatKey.SERVER)) {
-            String ip = mc.getCurrentServerData() != null ? mc.getCurrentServerData().serverIP : "Local";
+            String ip = mc.getCurrentServerData() != null && mc.getCurrentServerData().serverIP != null
+                    ? mc.getCurrentServerData().serverIP : "Local";
             lines.add(new StatLine("", ip));
         }
 

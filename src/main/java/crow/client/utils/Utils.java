@@ -105,11 +105,11 @@ public class Utils {
         }
 
         public static boolean isPlayerInChest() {
-            return (mc.currentScreen != null) && (mc.thePlayer.inventoryContainer != null) && (mc.thePlayer.inventoryContainer instanceof ContainerPlayer) && (mc.currentScreen instanceof GuiChest);
+            return (mc.currentScreen != null) && (mc.thePlayer != null) && (mc.thePlayer.inventoryContainer != null) && (mc.thePlayer.inventoryContainer instanceof ContainerPlayer) && (mc.currentScreen instanceof GuiChest);
         }
 
         public static boolean isPlayerInInventory() {
-            return (mc.currentScreen != null) && (mc.thePlayer.inventoryContainer != null) && (mc.thePlayer.inventoryContainer instanceof ContainerPlayer) && (mc.currentScreen instanceof GuiInventory);
+            return (mc.currentScreen != null) && (mc.thePlayer != null) && (mc.thePlayer.inventoryContainer != null) && (mc.thePlayer.inventoryContainer instanceof ContainerPlayer) && (mc.currentScreen instanceof GuiInventory);
         }
 
         public static MovingObjectPosition rayTrace(double reach, float partialTicks) {
@@ -470,10 +470,10 @@ public class Utils {
         }
 
         public static EntityPlayer getClosestPlayer(double dis) {
-            if (mc.theWorld == null)
+            if (mc.theWorld == null || mc.thePlayer == null || mc.theWorld.playerEntities == null)
                 return null;
             Iterator entities;
-            entities = mc.theWorld.playerEntities.iterator();
+            entities = new ArrayList<>(mc.theWorld.playerEntities).iterator();
             EntityPlayer cplayer = null;
 
             while (entities.hasNext()) {
@@ -491,12 +491,12 @@ public class Utils {
         }
 
         public static List<EntityPlayer> getClosePlayers(double dis) {
-            if (mc.theWorld == null || mc.thePlayer == null)
-                return null;
             List<EntityPlayer> players = new ArrayList<>();
+            if (mc.theWorld == null || mc.thePlayer == null || mc.theWorld.playerEntities == null)
+                return players;
 
-            for (EntityPlayer player : mc.theWorld.playerEntities) {
-                if (player == mc.thePlayer)
+            for (EntityPlayer player : new ArrayList<>(mc.theWorld.playerEntities)) {
+                if (player == null || player == mc.thePlayer)
                     continue;
                 if (mc.thePlayer.getDistanceToEntity(player) < dis)
                     players.add(player);
@@ -536,6 +536,7 @@ public class Utils {
         }
 
         public static boolean othersExist() {
+            if (mc.theWorld == null || mc.theWorld.getLoadedEntityList() == null) return false;
             for (Entity wut : mc.theWorld.getLoadedEntityList())
                 if (wut instanceof EntityPlayer)
                     return true;
@@ -755,7 +756,14 @@ public class Utils {
         }
 
         public static int serverResponseTime() {
-            return mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID()).getResponseTime();
+            try {
+                if (mc.thePlayer == null || mc.getNetHandler() == null) return 0;
+                net.minecraft.client.network.NetworkPlayerInfo info =
+                        mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
+                return info == null ? 0 : info.getResponseTime();
+            } catch (Throwable ignored) {
+                return 0;
+            }
         }
 
         public static List<String> getPlayersFromScoreboard() {

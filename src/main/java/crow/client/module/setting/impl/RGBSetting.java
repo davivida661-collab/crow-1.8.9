@@ -53,12 +53,13 @@ public class RGBSetting extends Setting {
 
     @Override
     public void applyConfigFromJson(JsonObject data) {
-        if (!data.get("type").getAsString().equals(getSettingType()))
+        if (data == null || !data.has("type") || !data.get("type").isJsonPrimitive()
+                || !data.get("type").getAsString().equals(getSettingType()))
             return;
 
-        setRed(data.get("red").getAsInt());
-        setGreen(data.get("green").getAsInt());
-        setBlue(data.get("blue").getAsInt());
+        if (data.has("red") && data.get("red").isJsonPrimitive()) setRed(data.get("red").getAsInt());
+        if (data.has("green") && data.get("green").isJsonPrimitive()) setGreen(data.get("green").getAsInt());
+        if (data.has("blue") && data.get("blue").isJsonPrimitive()) setBlue(data.get("blue").getAsInt());
     }
 
     @Override

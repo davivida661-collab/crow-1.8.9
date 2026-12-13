@@ -23,9 +23,15 @@ public class KeepSprint extends Module {
     }
 
     public static void sl(Entity en) {
+        if (mc.thePlayer == null || b == null) {
+            return;
+        }
         double dist;
-        Module reach = Crow.moduleManager.getModuleByClazz(Reach.class);
-        if (c.isToggled() && reach != null && reach.isEnabled() && !mc.thePlayer.capabilities.isCreativeMode) {
+        Module reach = Crow.moduleManager == null ? null : Crow.moduleManager.getModuleByClazz(Reach.class);
+        if (c != null && c.isToggled() && reach != null && reach.isEnabled()
+                && mc.thePlayer.capabilities != null && !mc.thePlayer.capabilities.isCreativeMode
+                && mc.objectMouseOver != null && mc.objectMouseOver.hitVec != null
+                && mc.getRenderViewEntity() != null) {
             dist = mc.objectMouseOver.hitVec.distanceTo(mc.getRenderViewEntity().getPositionEyes(1.0F));
             double val;
             if (dist > 3.0D) {
@@ -41,7 +47,7 @@ public class KeepSprint extends Module {
             mc.thePlayer.motionX *= dist;
             mc.thePlayer.motionZ *= dist;
         }
-        if (sprint.isToggled()) {
+        if (sprint != null && sprint.isToggled()) {
             mc.thePlayer.setSprinting(false);
         }
 

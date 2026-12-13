@@ -115,8 +115,8 @@ public class Radar extends Module {
 
         drawPlayerArrow(centerX, centerY, (float) arrowScale.getInput());
 
-        for (Entity en : mc.theWorld.loadedEntityList) {
-            if (en == mc.thePlayer) continue;
+        for (Entity en : new java.util.ArrayList<>(mc.theWorld.loadedEntityList)) {
+            if (en == null || en == mc.thePlayer) continue;
 
             double dist = mc.thePlayer.getDistanceToEntity(en);
             if (dist > distance.getInput()) continue;

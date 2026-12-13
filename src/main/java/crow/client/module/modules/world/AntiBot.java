@@ -45,7 +45,7 @@ public class AntiBot extends Module {
             if (!Utils.Player.isPlayerInGame())
                 return;
 
-            if (waitTicks.isToggled() && event.entity instanceof EntityPlayer && event.entity != mc.thePlayer) {
+            if (waitTicks != null && waitTicks.isToggled() && event.entity instanceof EntityPlayer && event.entity != mc.thePlayer) {
                 newEnt.put((EntityPlayer) event.entity, System.currentTimeMillis());
             }
         }
@@ -53,30 +53,33 @@ public class AntiBot extends Module {
 
     @Subscribe
     public void onTick(TickEvent ev) {
-        if (waitTicks.isToggled() && !newEnt.isEmpty()) {
+        if (waitTicks != null && waitTicks.isToggled() && !newEnt.isEmpty()) {
             long cutoff = System.currentTimeMillis() - ms;
             newEnt.entrySet().removeIf(entry -> entry.getValue() < cutoff);
         }
     }
 
     public static boolean bot(Entity en) {
-        if (!Utils.Player.isPlayerInGame() || mc.currentScreen != null)
+        if (en == null || !Utils.Player.isPlayerInGame() || mc.currentScreen != null)
             return false;
         if (Freecam.en != null && Freecam.en == en) {
             return true;
+        }
+        if (Crow.moduleManager == null) {
+            return false;
         }
         Module antiBot = Crow.moduleManager.getModuleByClazz(AntiBot.class);
         if (antiBot == null || !antiBot.isEnabled()) {
             return false;
         }
 
-        if (en instanceof EntityPlayer && waitTicks.isToggled() && newEnt.containsKey(en)) {
+        if (en instanceof EntityPlayer && waitTicks != null && waitTicks.isToggled() && newEnt.containsKey(en)) {
             return true;
         }
-        if (en.getName().startsWith("§c")) {
+        if (en.getName() != null && en.getName().startsWith("§c")) {
             return true;
         }
-        if (en.isDead && dead.isToggled()) {
+        if (en.isDead && dead != null && dead.isToggled()) {
             return true;
         }
 
@@ -84,7 +87,7 @@ public class AntiBot extends Module {
             return false;
         }
 
-        if (checkYaw.isToggled()) {
+        if (checkYaw != null && checkYaw.isToggled() && mc.thePlayer != null && yawTolerance != null) {
             float yawDiff = Math.abs(en.rotationYaw - mc.thePlayer.rotationYaw) % 360.0F;
             if (yawDiff > 180.0F) yawDiff = 360.0F - yawDiff;
             if (yawDiff <= yawTolerance.getInput()) {
@@ -93,11 +96,14 @@ public class AntiBot extends Module {
         }
 
         String n = en.getDisplayName().getUnformattedText();
+        if (n == null) {
+            return false;
+        }
 
         if (n.contains("§")) {
             return n.contains("[NPC] ");
         }
-        if (n.isEmpty() && en.getName().isEmpty()) {
+        if (n.isEmpty() && (en.getName() == null || en.getName().isEmpty())) {
             return true;
         }
 
@@ -130,17 +136,17 @@ public class AntiBot extends Module {
         if (Freecam.en != null && Freecam.en == en) {
             return true;
         }
+        if (en == null || Crow.moduleManager == null) {
+            return false;
+        }
         Module antiBot = Crow.moduleManager.getModuleByClazz(AntiBot.class);
         if (antiBot == null || !antiBot.isEnabled()) {
             return false;
         }
-        if (en == null) {
-            return false;
-        }
-        if (en.isDead && dead.isToggled()) {
+        if (en.isDead && dead != null && dead.isToggled()) {
             return true;
         }
-        if (en.getName().startsWith("Â§c")) {
+        if (en.getName() != null && en.getName().startsWith("Â§c")) {
             return true;
         }
         if (en.getDisplayName() == null) {
@@ -157,6 +163,7 @@ public class AntiBot extends Module {
             return true;
         }
 
-        return unformatted.isEmpty() && en.getName().isEmpty();
+        return (unformatted == null || unformatted.isEmpty())
+                && (en.getName() == null || en.getName().isEmpty());
     }
 }

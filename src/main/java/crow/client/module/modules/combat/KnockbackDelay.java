@@ -44,7 +44,7 @@ public class KnockbackDelay extends Module {
         if (e.getPacket() instanceof S12PacketEntityVelocity) {
             S12PacketEntityVelocity packet = e.getPacket();
 
-            if (packet.getEntityID() == mc.thePlayer.getEntityId()) {
+            if (mc.thePlayer != null && packet.getEntityID() == mc.thePlayer.getEntityId()) {
 
                 double motionX = packet.getMotionX() / 8000.0D;
                 double motionY = packet.getMotionY() / 8000.0D;

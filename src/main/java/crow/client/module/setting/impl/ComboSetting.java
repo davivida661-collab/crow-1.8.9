@@ -21,11 +21,7 @@ public class ComboSetting<T extends Enum<?>> extends Setting {
         this.currentOption = defaultOption;
         this.defaultOption = defaultOption;
 
-        try {
-            this.options = (T[]) defaultOption.getClass().getMethod("values").invoke(null);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        this.options = loadOptions(defaultOption);
     }
 
     @Override
@@ -48,10 +44,14 @@ public class ComboSetting<T extends Enum<?>> extends Setting {
 
     @Override
     public void applyConfigFromJson(JsonObject data) {
-        if (!data.get("type").getAsString().equals(getSettingType()))
+        if (data == null || !data.has("type") || !data.get("type").isJsonPrimitive()
+                || !data.get("type").getAsString().equals(getSettingType()))
             return;
 
+        if (!data.has("value") || !data.get("value").isJsonPrimitive()) return;
         String bruh = data.get("value").getAsString();
+        ensureValidState();
+        if (options == null) return;
         for (T opt : options)
             if (opt.toString().equals(bruh))
                 setMode(opt);
@@ -117,9 +117,37 @@ public class ComboSetting<T extends Enum<?>> extends Setting {
         if (seed == null) {
             return;
         }
+        T[] loaded = loadOptions(seed);
+        if (loaded != null && loaded.length > 0) {
+            this.options = loaded;
+        }
+    }
+
+    /**
+     * Options for an enum, including non-public nested enums (e.g.
+     * Keystrokes.KeystrokeColor, AutoGG.GGMessage) whose values() method
+     * is not reflectively accessible from here. getEnumConstants() works
+     * regardless of the enum's visibility; the values() fallback uses
+     * setAccessible for the same reason. Never prints a stacktrace.
+     */
+    @SuppressWarnings("unchecked")
+    private static <E extends Enum<?>> E[] loadOptions(E seed) {
+        if (seed == null) {
+            return null;
+        }
         try {
-            this.options = (T[]) seed.getClass().getMethod("values").invoke(null);
+            E[] constants = (E[]) seed.getDeclaringClass().getEnumConstants();
+            if (constants != null && constants.length > 0) {
+                return constants;
+            }
         } catch (Exception ignored) {
+        }
+        try {
+            java.lang.reflect.Method values = seed.getDeclaringClass().getDeclaredMethod("values");
+            values.setAccessible(true);
+            return (E[]) values.invoke(null);
+        } catch (Exception ignored) {
+            return null;
         }
     }
 
