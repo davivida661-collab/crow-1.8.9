@@ -12,6 +12,7 @@ import crow.client.module.modules.client.FPSSpoofer;
 import crow.client.module.modules.client.RecordingMode;
 import crow.client.module.modules.client.FakeHud;
 import crow.client.module.modules.client.GuiModule;
+import crow.client.module.modules.client.SafeMode;
 import crow.client.module.modules.client.SelfDestruct;
 import crow.client.module.modules.client.Targets;
 import crow.client.module.modules.client.UpdateCheck;
@@ -223,6 +224,7 @@ public class ModuleManager {
 
         addModule(new Developer());
         addModule(new GuiModule());
+        addModule(new SafeMode());
         addModule(new Targets());
         addModule(new ConfigSettings());
         addModule(new HUD().withHidden(true));

@@ -21,7 +21,10 @@ public class GuiModule extends Module {
     private static TickSetting notifications, toggleSounds, customMainMenu;
     public static TickSetting blur;
 
-    public enum GuiMode { Compact, Spacious }
+    /** Clone = interface completa padrao (busca, categorias, configs e temas
+     *  da CompactGui). Kv/Legacy expoem as GUIs antigas que ja existiam
+     *  no codigo mas nao eram selecionaveis. */
+    public enum GuiMode { Clone, Compact, Spacious, Kv, Legacy }
 
     private static boolean suppressScreenClose;
 
@@ -30,7 +33,9 @@ public class GuiModule extends Module {
         withKeycode(54);
         withEnabled(false);
 
-        this.registerSetting(guiMode = new ComboSetting<>("Layout", GuiMode.Compact));
+        this.registerSetting(guiMode = new ComboSetting<>("Layout", GuiMode.Clone));
+        this.registerSetting(preset = new ComboSetting<>("Preset", Preset.Vape));
+        this.registerSetting(compactPalette = new ComboSetting<>("Palette", CompactPalette.Midnight));
         this.registerSetting(customMainMenu = new TickSetting("Custom menu", true));
         this.registerSetting(notifications = new TickSetting("Notifications", true));
         this.registerSetting(toggleSounds = new TickSetting("Sounds", false));
@@ -38,7 +43,7 @@ public class GuiModule extends Module {
     }
 
     public static GuiMode getGuiMode() {
-        if (guiMode == null) return GuiMode.Compact;
+        if (guiMode == null || guiMode.getMode() == null) return GuiMode.Clone;
         return (GuiMode) guiMode.getMode();
     }
 
@@ -59,7 +64,22 @@ public class GuiModule extends Module {
             return;
         }
 
-        mc.displayGuiScreen(getGuiMode() == GuiMode.Spacious ? Crow.spaciousGui : Crow.compactGui);
+        switch (getGuiMode()) {
+            case Spacious:
+                mc.displayGuiScreen(Crow.spaciousGui);
+                break;
+            case Kv:
+                mc.displayGuiScreen(Crow.kvCompactGui);
+                break;
+            case Legacy:
+                mc.displayGuiScreen(Crow.clickGui);
+                break;
+            case Clone:
+            case Compact:
+            default:
+                mc.displayGuiScreen(Crow.compactGui);
+                break;
+        }
     }
 
     @Override
@@ -85,6 +105,7 @@ public class GuiModule extends Module {
     }
 
     private static Preset getPresetMode() {
+        if (preset == null || preset.getMode() == null) return Preset.Vape;
         return (Preset) preset.getMode();
     }
 
@@ -260,7 +281,10 @@ public class GuiModule extends Module {
     }
 
     public static CompactPalette getCompactPalette() {
-        return CompactPalette.Midnight;
+        if (compactPalette == null || compactPalette.getMode() == null) {
+            return CompactPalette.Midnight;
+        }
+        return (CompactPalette) compactPalette.getMode();
     }
 
     public static int getThemeColor(int delay) {
