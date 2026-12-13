@@ -16,7 +16,7 @@ public class NameHider extends Module {
     public static TickSetting randomizeOthers;
     public static String playerNick = "";
 
-    private static final Map<String, String> FAKE_NAME_CACHE = new HashMap<>();
+    private static final Map<String, String> FAKE_NAME_CACHE = new ConcurrentHashMap<>();
     private static NameHider instance;
 
     private static final Map<String, Pattern> PATTERN_CACHE = new ConcurrentHashMap<>();
@@ -59,6 +59,16 @@ public class NameHider extends Module {
     }
 
     public static String format(String text) {
+        // Called directly from the font renderer for every chat/scoreboard/
+        // tablist string, including loading screens: never throw here.
+        try {
+            return formatInternal(text);
+        } catch (Throwable ignored) {
+            return text;
+        }
+    }
+
+    private static String formatInternal(String text) {
         if ((text == null) || text.isEmpty() || (mc == null)) {
             return text;
         }
@@ -90,7 +100,7 @@ public class NameHider extends Module {
             return text;
         }
 
-        for (EntityPlayer player : mc.theWorld.playerEntities) {
+        for (EntityPlayer player : new java.util.ArrayList<>(mc.theWorld.playerEntities)) {
             if ((player == null) || (player == mc.thePlayer)) {
                 continue;
             }
@@ -127,11 +137,16 @@ public class NameHider extends Module {
     }
 
     private static String getPlayerKey(EntityPlayer player) {
+        if (player == null) {
+            return "unknown";
+        }
         UUID uuid = player.getUniqueID();
         if (uuid != null) {
             return uuid.toString();
         }
-        return player.getName();
+        String name = player.getName();
+        return name != null && !name.isEmpty()
+                ? name : "entity-" + System.identityHashCode(player);
     }
 
     private static int mixSeed(String key) {
